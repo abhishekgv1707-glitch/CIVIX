@@ -1,0 +1,4 @@
+import CityRadar from "./city-radar";
+export default function Hero() {
+ return <section className="civix-hero"><div className="hero-copy"><p className="eyebrow"><span/> THE CITY IS A SHARED RESPONSIBILITY</p><h1>YOUR CITY.<br/><em>YOUR MOVE.</em></h1><p className="hero-description">The streets we walk. The places we share. A better city begins with the people who notice what needs to change.</p><a className="primary-action" href="#explore">Explore the demo <span>↗</span></a><p className="hero-index">01 — SEE IT. REPORT IT. CHANGE IT.</p></div><CityRadar/></section>;
+}
