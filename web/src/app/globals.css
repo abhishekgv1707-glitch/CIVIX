@@ -40,3 +40,20 @@ a,button{-webkit-tap-highlight-color:transparent}
 .civix-ticker span{min-width:100%;text-align:center}
 .civix-ticker:hover span,.civix-ticker:focus-within span{animation-play-state:paused}
 @media(max-width:800px){.civix-hero{min-height:auto;padding-block:3rem}.hero-copy h1{font-size:clamp(2.8rem,10vw,6rem)}.radar{max-width:360px}}
+
+/* Mobile-first reporting */
+.quick-report{width:min(100%,44rem);margin:auto;padding:1.25rem clamp(1rem,4vw,2rem) 4rem}
+.report-header{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-bottom:1px solid #ffffff30;padding-bottom:1rem;margin-bottom:2rem;font-weight:800}
+.report-header span,.report-kicker{font:.75rem var(--font-geist-mono),monospace;color:var(--acid);letter-spacing:.08em}
+.quick-report h1{font-size:clamp(2.3rem,8vw,4.5rem);line-height:1.05;letter-spacing:-.04em;font-weight:850;margin:1rem 0}
+.report-intro{color:#ccc;line-height:1.6;margin-bottom:1.5rem}
+.report-card{display:grid;gap:.8rem;border:1px solid #ffffff30;background:#191919;padding:clamp(1rem,4vw,2rem);min-width:0}
+.report-label{font-weight:750;margin-top:.8rem}
+.report-card input,.report-card select,.report-card textarea{width:100%;min-width:0;background:#111;color:var(--foreground);border:1px solid #777;padding:.85rem;font-size:16px;border-radius:4px}
+.report-card input::file-selector-button{background:var(--acid);color:#111;border:0;padding:.7rem;font-weight:700;margin-right:.5rem;cursor:pointer}
+.report-preview{aspect-ratio:4/3;background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#111}
+.report-primary,.report-secondary{min-height:48px;padding:.85rem 1rem;font-weight:750;cursor:pointer;border-radius:4px}
+.report-primary{background:var(--acid);color:#111}.report-secondary{border:1px solid #888;color:var(--foreground)}
+.report-secondary:disabled{opacity:.6;cursor:wait}.report-notice{color:var(--acid);font-size:.9rem}.report-card small{color:#bbb}
+.receipt-card dl{display:grid;gap:1rem}.receipt-card dt{text-transform:uppercase;font-size:.75rem;color:#bbb}.receipt-card dd{overflow-wrap:anywhere}.receipt-card a{text-decoration:underline}
+@media print{body{background:white!important;color:black!important}.report-header,.receipt-card button,.receipt-card a{display:none!important}.receipt-card{background:white;color:black;border:1px solid black}.receipt-card dt,.receipt-card .report-kicker{color:black}.quick-report{width:100%;padding:0}}
