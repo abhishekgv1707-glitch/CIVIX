@@ -57,3 +57,18 @@ a,button{-webkit-tap-highlight-color:transparent}
 .report-secondary:disabled{opacity:.6;cursor:wait}.report-notice{color:var(--acid);font-size:.9rem}.report-card small{color:#bbb}
 .receipt-card dl{display:grid;gap:1rem}.receipt-card dt{text-transform:uppercase;font-size:.75rem;color:#bbb}.receipt-card dd{overflow-wrap:anywhere}.receipt-card a{text-decoration:underline}
 @media print{body{background:white!important;color:black!important}.report-header,.receipt-card button,.receipt-card a{display:none!important}.receipt-card{background:white;color:black;border:1px solid black}.receipt-card dt,.receipt-card .report-kicker{color:black}.quick-report{width:100%;padding:0}}
+
+/* Camera-first controls */
+.quick-report{overflow-wrap:anywhere}
+.report-card{grid-template-columns:minmax(0,1fr)}
+.capture-actions{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.capture-button{position:relative;display:grid;place-items:center;min-height:64px;padding:1rem .5rem;text-align:center;background:var(--acid);color:#111;font-weight:800;cursor:pointer;border-radius:5px}
+.capture-button.gallery-button{background:#242424;color:var(--foreground);border:1px solid #777}
+.capture-button input,.category-option input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.capture-button:focus-within,.category-option:focus-within{outline:3px solid var(--acid);outline-offset:3px}
+.category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;min-width:0;border:0;padding:0;margin:0}
+.category-grid legend{margin-bottom:.75rem}
+.category-option{position:relative;display:grid;place-items:center;min-height:56px;text-align:center;padding:.65rem;background:#111;border:1px solid #777;border-radius:5px;cursor:pointer}
+.category-option:has(input:checked){background:var(--acid);color:#111;border-color:var(--acid);font-weight:800}
+.report-preview{max-height:240px;width:100%;aspect-ratio:16/9}
+@media(max-width:480px){.quick-report h1{font-size:clamp(2rem,8vw,3rem)}.report-header{margin-bottom:1.25rem}.report-card{padding:1rem}.capture-button{font-size:.9rem}.report-intro{font-size:.95rem}}
