@@ -96,3 +96,24 @@ main:not(.civix-hero) h1{letter-spacing:-.035em;line-height:1.15}
 .receipt-card dt{font-weight:600;letter-spacing:.055em}
 .receipt-card dd{line-height:1.6}
 @media(max-width:480px){.quick-report h1{font-size:clamp(1.85rem,7.5vw,2.25rem)}}
+
+/* CIVIX design system — shared citizen surfaces and controls */
+:root{--surface:#1b1d20;--surface-raised:#24272b;--line:#41454b;--muted:#b8bcc4;--radius-control:14px;--radius-panel:20px;--touch:48px}
+.quick-report{padding-bottom:calc(3rem + env(safe-area-inset-bottom,0px))}
+.quick-report h1{font-family:var(--font-display),sans-serif;font-weight:600;letter-spacing:-.045em;line-height:1.08}
+.report-header{border-color:var(--line);font-weight:700}
+.report-card{gap:1rem}
+.report-label{color:var(--foreground);font-size:.9375rem;font-weight:600}
+.report-intro{color:var(--muted)}
+.report-card input:not([type=file]):not([type=radio]),.report-card textarea,.report-card select{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-control);min-height:var(--touch);line-height:1.5}
+.report-primary,.report-secondary{min-height:var(--touch);border-radius:var(--radius-control);font-weight:650;transition:background-color .18s,transform .18s}
+.report-secondary,.capture-button.gallery-button{background:var(--surface-raised);border:1px solid var(--line)}
+.capture-button{min-height:80px;border-radius:var(--radius-panel)}
+.category-option{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-control);min-height:var(--touch)}
+.category-option:has(input:checked){background:var(--acid);border-color:var(--acid);color:#111}
+.report-preview{border-radius:var(--radius-panel);overflow:hidden}
+.report-primary:disabled,.report-secondary:disabled{opacity:.55;cursor:not-allowed}
+@media(hover:hover){.report-primary:not(:disabled):hover{background:#e1ed54}.report-secondary:not(:disabled):hover{background:#30343a}}
+.report-primary:not(:disabled):active,.report-secondary:not(:disabled):active{transform:scale(.985)}
+@media(max-width:480px){.quick-report h1{font-size:clamp(1.95rem,8vw,2.5rem)}.report-card{gap:.85rem}}
+@media print{.receipt-card{background:white!important;color:black!important}.receipt-card dt{color:black!important}}
