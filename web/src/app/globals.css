@@ -27,3 +27,16 @@ a,button{-webkit-tap-highlight-color:transparent}
 @media(max-width:800px){.civix-hero{grid-template-columns:1fr}.hero-copy h1{font-size:clamp(3rem,11vw,6rem)}.radar-panel{max-width:540px;width:100%;margin:auto}.civix-nav nav{gap:1rem}.nav-action{display:none}}
 @media(max-width:380px){.civix-nav nav{font-size:.7rem;gap:.7rem}.wordmark{font-size:2rem}.civix-footer{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* V2: editorial proportions and viewport composition */
+.wordmark{letter-spacing:-.045em;font-weight:850}
+.hero-copy h1{letter-spacing:-.045em;font-weight:850;font-size:clamp(3rem,6.8vw,8rem)}
+.mission h2{letter-spacing:-.045em;font-weight:850}
+.civix-hero{min-height:calc(100svh - 100px);padding-block:clamp(2rem,4vw,4rem);gap:clamp(2rem,4vw,4rem)}
+.radar{max-width:min(360px,40svh)}
+.hero-copy h1{margin:1.4rem 0}
+.primary-action{margin:1.5rem 0}
+.civix-ticker{position:relative}
+.civix-ticker span{min-width:100%;text-align:center}
+.civix-ticker:hover span,.civix-ticker:focus-within span{animation-play-state:paused}
+@media(max-width:800px){.civix-hero{min-height:auto;padding-block:3rem}.hero-copy h1{font-size:clamp(2.8rem,10vw,6rem)}.radar{max-width:360px}}
