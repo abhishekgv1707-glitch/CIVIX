@@ -18,7 +18,7 @@ export default function CityMap(){
   alive.current=true;
   if(!host.current)return;
   let instance:maplibregl.Map;
-  try{maplibregl.setWorkerUrl("/maplibre-worker.js");instance=new maplibregl.Map({container:host.current,style:"https://demotiles.maplibre.org/style.json",center:[77.5946,12.9716],zoom:11,attributionControl:{compact:true}});}
+  try{maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs?v=6.23.1");instance=new maplibregl.Map({container:host.current,style:"https://demotiles.maplibre.org/style.json",center:[77.5946,12.9716],zoom:11,attributionControl:{compact:true}});}
   catch{setError("Map could not start. Check WebGL support.");return;}
   map.current=instance;
   instance.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
