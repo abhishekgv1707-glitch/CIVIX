@@ -11,6 +11,7 @@ export default function CityMap(){
  const marker=useRef<maplibregl.Marker|null>(null);
  const alive=useRef(false);
  const [ready,setReady]=useState(false);
+ const [dark,setDark]=useState(false);
  const [locating,setLocating]=useState(false);
  const [notice,setNotice]=useState("Explore Bengaluru or locate yourself.");
  const [error,setError]=useState("");
@@ -18,7 +19,7 @@ export default function CityMap(){
   alive.current=true;
   if(!host.current)return;
   let instance:maplibregl.Map;
-  try{maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs?v=6.23.1");instance=new maplibregl.Map({container:host.current,style:"https://tiles.openfreemap.org/styles/dark",center:[77.5946,12.9716],zoom:11,attributionControl:{compact:true}});}
+  try{maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs?v=6.23.1");instance=new maplibregl.Map({container:host.current,style:"https://tiles.openfreemap.org/styles/liberty",center:[77.5946,12.9716],zoom:11,attributionControl:{compact:true}});}
   catch{setError("Map could not start. Check WebGL support.");return;}
   map.current=instance;
   instance.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
@@ -47,6 +48,7 @@ export default function CityMap(){
  <div className="relative mt-5 overflow-hidden rounded-2xl border border-[#41454b] bg-[#1b1d20]">
  <div ref={host} aria-label="Interactive city map" className="h-[58dvh] min-h-[300px] w-full"/>
  {!ready&&!error&&<p role="status" className="pointer-events-none absolute left-3 top-3 rounded-lg bg-black p-3 text-sm">Loading map…</p>}
+ <button type="button" disabled={!ready} aria-pressed={dark} onClick={()=>{const instance=map.current;if(!instance)return;instance.setStyle(dark?"https://tiles.openfreemap.org/styles/liberty":"https://tiles.openfreemap.org/styles/dark");setDark(!dark);}} className="absolute left-3 top-3 flex min-h-12 items-center rounded-xl border border-[#41454b] bg-[#171717] px-4 text-sm font-semibold text-[#F5F2E9] disabled:opacity-50">{dark?"Light map":"Dark map"}</button>
  <button type="button" onClick={locate} disabled={!ready||locating} aria-label="Locate me" className="absolute bottom-10 right-3 flex min-h-12 items-center gap-2 rounded-xl bg-[#F3FF63] px-3 font-semibold text-black disabled:opacity-50"><LocateFixed size={20}/>{locating?"Locating…":"Locate me"}</button>
  </div>
  {error&&<p role="alert" className="mt-3 text-sm text-orange-300">{error}</p>}
