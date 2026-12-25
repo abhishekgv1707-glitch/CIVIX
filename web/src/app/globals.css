@@ -117,3 +117,6 @@ main:not(.civix-hero) h1{letter-spacing:-.035em;line-height:1.15}
 .report-primary:not(:disabled):active,.report-secondary:not(:disabled):active{transform:scale(.985)}
 @media(max-width:480px){.quick-report h1{font-size:clamp(1.95rem,8vw,2.5rem)}.report-card{gap:.85rem}}
 @media print{.receipt-card{background:white!important;color:black!important}.receipt-card dt{color:black!important}}
+
+@keyframes citizen-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .report-primary, .report-secondary, .category-option { animation: none !important; transition: none !important; } }
