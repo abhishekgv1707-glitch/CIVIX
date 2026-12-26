@@ -9,7 +9,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 .skip-link{position:absolute;left:1rem;top:-5rem;background:var(--acid);color:#111;padding:1rem;z-index:10}.skip-link:focus{top:1rem}
 .civix-nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.5rem clamp(1.25rem,5vw,5rem);border-bottom:1px solid #ffffff26}
 .wordmark{font-size:2.5rem;font-weight:950;letter-spacing:-.1em;line-height:1}.wordmark span{color:var(--orange)}.wordmark sup{font:10px var(--font-geist-mono),monospace;letter-spacing:0;margin-left:7px;color:var(--acid)}
-.civix-nav nav{display:flex;gap:2rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.12em}.civix-nav a:hover{color:var(--acid)}.nav-action{border:1px solid #ffffff60;padding:.75rem 1rem;font-size:.8rem}
+.civix-nav > nav{display:flex;gap:2rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.12em}.civix-nav a:hover{color:var(--acid)}.nav-action{border:1px solid #ffffff60;padding:.75rem 1rem;font-size:.8rem}
 .civix-hero{min-height:76svh;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:clamp(2rem,5vw,6rem);padding:clamp(3rem,7vw,7rem) clamp(1.25rem,5vw,5rem);background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:48px 48px}
 .eyebrow,.hero-index,.radar-label,.radar-note{font: .72rem var(--font-geist-mono),monospace;letter-spacing:.12em}.eyebrow{color:var(--acid);display:flex;align-items:center;gap:.7rem}.eyebrow span{width:8px;height:8px;background:var(--acid);border-radius:50%}
 .hero-copy h1{font-size:clamp(3rem,7.5vw,9rem);font-weight:950;letter-spacing:-.085em;line-height:.9;margin:2rem 0;animation:arrive .65s ease-out both}.hero-copy h1 em{font-style:normal;color:var(--orange)}.hero-description{max-width:34rem;color:#c7c5bf;font-size:clamp(1rem,1.4vw,1.25rem);line-height:1.6}
@@ -24,8 +24,8 @@ a,button{-webkit-tap-highlight-color:transparent}
 .mission{padding:clamp(3rem,8vw,8rem) clamp(1.25rem,5vw,5rem);background:var(--foreground);color:#111}.mission .eyebrow{color:#333}.mission h2{font-size:clamp(2.5rem,6vw,6rem);line-height:.95;letter-spacing:-.07em;font-weight:950;margin:1.5rem 0}.mission>p:not(.eyebrow){max-width:36rem;font-size:1.1rem}.mission a{display:inline-block;margin-top:1.5rem;text-decoration:underline}.mission a:focus-visible{outline-color:#2447ff}
 .civix-footer{display:flex;justify-content:space-between;gap:1rem;padding:2rem clamp(1.25rem,5vw,5rem);font-size:.8rem;color:#aaa}
 @keyframes sweep{to{transform:rotate(360deg)}}@keyframes ticker{to{transform:translateX(-100%)}}@keyframes arrive{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:800px){.civix-hero{grid-template-columns:1fr}.hero-copy h1{font-size:clamp(3rem,11vw,6rem)}.radar-panel{max-width:540px;width:100%;margin:auto}.civix-nav nav{gap:1rem}.nav-action{display:none}}
-@media(max-width:380px){.civix-nav nav{font-size:.7rem;gap:.7rem}.wordmark{font-size:2rem}.civix-footer{flex-direction:column}}
+@media(max-width:800px){.civix-hero{grid-template-columns:1fr}.hero-copy h1{font-size:clamp(3rem,11vw,6rem)}.radar-panel{max-width:540px;width:100%;margin:auto}.civix-nav > nav{gap:1rem}.nav-action{display:none}}
+@media(max-width:380px){.civix-nav > nav{font-size:.7rem;gap:.7rem}.wordmark{font-size:2rem}.civix-footer{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* V2: editorial proportions and viewport composition */
@@ -120,3 +120,10 @@ main:not(.civix-hero) h1{letter-spacing:-.035em;line-height:1.15}
 
 @keyframes citizen-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .report-primary, .report-secondary, .category-option { animation: none !important; transition: none !important; } }
+
+/* Keep the shared drawer independent of landing header typography. */
+.civix-drawer{box-sizing:border-box;overflow-x:hidden;overscroll-behavior:contain;font-size:1rem;font-weight:400;letter-spacing:normal;text-transform:none;text-align:left;}
+.civix-drawer nav{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;width:100%;font-size:1rem;letter-spacing:normal;text-transform:none;}
+.civix-drawer nav a{min-width:0;width:100%;white-space:normal;overflow-wrap:anywhere;}
+.civix-drawer nav svg{flex-shrink:0;}
+@media(max-width:800px){.civix-nav > nav{display:none;}.civix-nav{gap:.5rem;}}
