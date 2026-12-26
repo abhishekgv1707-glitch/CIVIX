@@ -16,6 +16,9 @@ export default function CityMap(){
  const map=useRef<maplibregl.Map|null>(null);
  const marker=useRef<maplibregl.Marker|null>(null);
  const alive=useRef(false);
+ const watch=useRef<number|null>(null);
+ const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
+ const [manual,setManual]=useState(false);
  const [ready,setReady]=useState(false);
  const raw=useSyncExternalStore(subscribe,snapshot,()=>"[]");
  const [category,setCategory]=useState("");
@@ -36,13 +39,14 @@ export default function CityMap(){
   alive.current=true;
   if(!host.current)return;
   let instance:maplibregl.Map;
-  try{maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs?v=6.23.1");instance=new maplibregl.Map({container:host.current,style:"https://tiles.openfreemap.org/styles/liberty",center:[77.5946,12.9716],zoom:11,attributionControl:{compact:true}});}
+  let preferred=false;try{preferred=localStorage.getItem("civix-map-theme")==="dark";}catch{}
+  try{maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs?v=6.23.1");instance=new maplibregl.Map({container:host.current,style:preferred?"https://tiles.openfreemap.org/styles/dark":"https://tiles.openfreemap.org/styles/liberty",center:[77.5946,12.9716],zoom:11,attributionControl:{compact:true}});}
   catch{setError("Map could not start. Check WebGL support.");return;}
   map.current=instance;
   instance.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
-  instance.on("load",()=>{setReady(true);setError("");});
+  instance.on("load",()=>{setReady(true);setDark(preferred);setError("");});
   instance.on("error",()=>setError("Some map data could not load. Check your connection."));
-  return()=>{alive.current=false;marker.current?.remove();marker.current=null;instance.remove();map.current=null;};
+  return()=>{alive.current=false;if(watch.current!==null)navigator.geolocation.clearWatch(watch.current);if(timer.current!==null)clearTimeout(timer.current);marker.current?.remove();marker.current=null;instance.remove();map.current=null;};
  },[]);
  useEffect(()=>{
   const instance=map.current;if(!ready||!instance)return;
@@ -52,24 +56,28 @@ export default function CityMap(){
   return()=>markers.forEach(m=>m.remove());
  },[ready,visibleKey]);
  useEffect(()=>{
-  const instance=map.current;if(!ready||!instance||!position||!accuracy)return;
-  const draw=()=>{if(!instance.isStyleLoaded())return;const ring:number[][]=[];const lat=position[1]*Math.PI/180;const lng=position[0]*Math.PI/180;const d=accuracy/6371000;for(let i=0;i<=64;i++){const a=i*2*Math.PI/64;const y=Math.asin(Math.sin(lat)*Math.cos(d)+Math.cos(lat)*Math.sin(d)*Math.cos(a));const x=lng+Math.atan2(Math.sin(a)*Math.sin(d)*Math.cos(lat),Math.cos(d)-Math.sin(lat)*Math.sin(y));ring.push([x*180/Math.PI,y*180/Math.PI]);}const data={type:"Feature" as const,properties:{},geometry:{type:"Polygon" as const,coordinates:[ring]}};const source=instance.getSource("civix-accuracy") as maplibregl.GeoJSONSource|undefined;if(source){source.setData(data);return;}instance.addSource("civix-accuracy",{type:"geojson",data});instance.addLayer({id:"civix-accuracy-fill",type:"fill",source:"civix-accuracy",paint:{"fill-color":"#2447FF","fill-opacity":0.15}});instance.addLayer({id:"civix-accuracy-line",type:"line",source:"civix-accuracy",paint:{"line-color":"#2447FF","line-width":2}});};
+  const instance=map.current;if(!ready||!instance)return;
+  if(!position||!accuracy){for(const id of ["civix-accuracy-line","civix-accuracy-fill"])if(instance.getLayer(id))instance.removeLayer(id);if(instance.getSource("civix-accuracy"))instance.removeSource("civix-accuracy");return;}
+  const draw=()=>{if(!instance.getStyle())return;const ring:number[][]=[];const lat=position[1]*Math.PI/180;const lng=position[0]*Math.PI/180;const d=accuracy/6371000;for(let i=0;i<=64;i++){const a=i*2*Math.PI/64;const y=Math.asin(Math.sin(lat)*Math.cos(d)+Math.cos(lat)*Math.sin(d)*Math.cos(a));const x=lng+Math.atan2(Math.sin(a)*Math.sin(d)*Math.cos(lat),Math.cos(d)-Math.sin(lat)*Math.sin(y));ring.push([x*180/Math.PI,y*180/Math.PI]);}const data={type:"Feature" as const,properties:{},geometry:{type:"Polygon" as const,coordinates:[ring]}};const source=instance.getSource("civix-accuracy") as maplibregl.GeoJSONSource|undefined;if(source){source.setData(data);return;}instance.addSource("civix-accuracy",{type:"geojson",data});instance.addLayer({id:"civix-accuracy-fill",type:"fill",source:"civix-accuracy",paint:{"fill-color":"#2447FF","fill-opacity":0.15}});instance.addLayer({id:"civix-accuracy-line",type:"line",source:"civix-accuracy",paint:{"line-color":"#2447FF","line-width":2}});};
   draw();instance.on("style.load",draw);return()=>{instance.off("style.load",draw);};
  },[ready,position,accuracy]);
  function fitReports(){const instance=map.current;if(!instance||!visible.length)return;const bounds=new maplibregl.LngLatBounds();visible.forEach(({point})=>bounds.extend(point));instance.fitBounds(bounds,{padding:60,maxZoom:16,duration:0});}
+ function stopLocation(){if(watch.current!==null){navigator.geolocation.clearWatch(watch.current);watch.current=null;}if(timer.current!==null){clearTimeout(timer.current);timer.current=null;}setLocating(false);}
  function locate(){
   if(!navigator.geolocation){setNotice("Location is not supported on this device.");return;}
-  setLocating(true);
-  navigator.geolocation.getCurrentPosition(({coords})=>{
+  stopLocation();setManual(false);setLocating(true);let best=Infinity;
+  watch.current=navigator.geolocation.watchPosition(({coords})=>{
    if(!alive.current)return;
-   setLocating(false);
+   if(coords.accuracy>=best)return;best=coords.accuracy;
    const instance=map.current;if(!instance)return;
    const point:[number,number]=[coords.longitude,coords.latitude];
    marker.current?.remove();
    const dot=document.createElement("div");Object.assign(dot.style,{width:"18px",height:"18px",background:"#2447FF",border:"3px solid white",borderRadius:"50%",boxShadow:"0 0 0 7px #2447FF44"});marker.current=new maplibregl.Marker({element:dot}).setLngLat(point).addTo(instance);setPosition(point);setAccuracy(coords.accuracy);dot.style.pointerEvents="none";
    instance.jumpTo({center:point,zoom:15});
    setNotice("Location found · accuracy approximately "+Math.round(coords.accuracy)+" m"+(coords.accuracy>100?" · Low accuracy. Enable precise location or move outdoors.":""));
-  },()=>{if(!alive.current)return;setLocating(false);setNotice("Location unavailable or denied. You can still explore the map.");},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+   if(best<=30)stopLocation();
+  },()=>{if(!alive.current)return;stopLocation();if(best===Infinity)setNotice("Location unavailable or denied. You can still explore the map.");},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  timer.current=setTimeout(()=>{if(!alive.current)return;stopLocation();if(best===Infinity)setNotice("Location timed out. Try again or choose a map centre.");},20000);
  }
  return <main className="mx-auto min-h-dvh max-w-6xl px-4 py-5 text-[#F5F2E9]">
  <header className="flex items-center justify-between gap-3"><Link href="/dashboard" className="flex min-h-12 items-center gap-2"><ArrowLeft size={20}/> CIVIX</Link><span className="text-xs text-[#F3FF63]">LOCAL DEMO</span></header>
@@ -78,10 +86,13 @@ export default function CityMap(){
  <div className="mt-4 grid grid-cols-2 gap-2"><label className="text-xs">Category<select value={category} onChange={e=>{setCategory(e.target.value);setSelected(null);setGroup([]);}} className="mt-1 block min-h-12 w-full rounded-xl border border-neutral-600 bg-[#24272b] px-2 text-sm"><option value="">All categories</option>{Object.keys(colors).map(v=><option key={v}>{v}</option>)}</select></label><label className="text-xs">Nearby radius<select disabled={!position} value={radius} onChange={e=>{setRadius(Number(e.target.value));setSelected(null);}} className="mt-1 block min-h-12 w-full rounded-xl border border-neutral-600 bg-[#24272b] px-2 text-sm"><option value={0}>All distances</option>{[1,2,5].map(v=><option key={v} value={v}>{v} km</option>)}</select></label></div>
  <div className="mt-3 flex items-center justify-between gap-2"><p role="status" className="text-sm">{visible.length} mapped reports · {rows.filter(r=>!coordinates(r.location)).length} without coordinates</p><button type="button" onClick={()=>setList(!list)} className="min-h-12 rounded-xl border border-neutral-600 px-3">{list?"Hide list":"Show list"}</button></div>
  <button type="button" disabled={!ready||!visible.length} onClick={fitReports} className="mt-2 min-h-12 rounded-xl border border-neutral-600 px-4 text-sm disabled:opacity-50">Fit all matching reports</button>
+ <button type="button" disabled={!ready} onClick={()=>{stopLocation();setManual(true);}} className="ml-2 mt-2 min-h-12 rounded-xl border border-neutral-600 px-3 text-sm">Choose map centre</button>
  <div className="relative mt-5 overflow-hidden rounded-2xl border border-[#41454b] bg-[#1b1d20]">
  <div ref={host} aria-label="Interactive city map" className="h-[52dvh] min-h-[280px] sm:h-[58dvh] w-full"/>
+ {manual&&<div className="pointer-events-none absolute inset-0 flex items-center justify-center"><span className="text-3xl font-bold text-blue-700">+</span></div>}
+ {manual&&<button type="button" onClick={()=>{const centre=map.current?.getCenter();if(!centre)return;marker.current?.remove();marker.current=null;setPosition([centre.lng,centre.lat]);setAccuracy(0);setManual(false);setNotice("Manual search centre selected · not a GPS fix.");}} className="absolute bottom-24 left-3 min-h-12 rounded-xl bg-[#F3FF63] px-3 font-bold text-black">Use map centre</button>}
  {!ready&&!error&&<p role="status" className="pointer-events-none absolute left-3 top-3 rounded-lg bg-black p-3 text-sm">Loading map…</p>}
- <button type="button" disabled={!ready} aria-pressed={dark} onClick={()=>{const instance=map.current;if(!instance)return;instance.setStyle(dark?"https://tiles.openfreemap.org/styles/liberty":"https://tiles.openfreemap.org/styles/dark");setDark(!dark);}} className="absolute left-3 top-3 flex min-h-12 items-center rounded-xl border border-[#41454b] bg-[#171717] px-4 text-sm font-semibold text-[#F5F2E9] disabled:opacity-50">{dark?"Light map":"Dark map"}</button>
+ <button type="button" disabled={!ready} aria-pressed={dark} onClick={()=>{const instance=map.current;if(!instance)return;instance.setStyle(dark?"https://tiles.openfreemap.org/styles/liberty":"https://tiles.openfreemap.org/styles/dark");setDark(!dark);try{localStorage.setItem("civix-map-theme",dark?"light":"dark");}catch{}}} className="absolute left-3 top-3 flex min-h-12 items-center rounded-xl border border-[#41454b] bg-[#171717] px-4 text-sm font-semibold text-[#F5F2E9] disabled:opacity-50">{dark?"Light map":"Dark map"}</button>
  <button type="button" onClick={locate} disabled={!ready||locating} aria-label="Locate me" className="absolute bottom-10 right-3 flex min-h-12 items-center gap-2 rounded-xl bg-[#F3FF63] px-3 font-semibold text-black disabled:opacity-50"><LocateFixed size={20}/>{locating?"Locating…":"Locate me"}</button>
  </div>
  {error&&<p role="alert" className="mt-3 text-sm text-orange-300">{error}</p>}
