@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored MapLibre distribution, not application source.
+    "public/maplibre/**",
   ]),
 ]);
 
