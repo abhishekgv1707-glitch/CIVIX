@@ -127,3 +127,8 @@ main:not(.civix-hero) h1{letter-spacing:-.035em;line-height:1.15}
 .civix-drawer nav a{min-width:0;width:100%;white-space:normal;overflow-wrap:anywhere;}
 .civix-drawer nav svg{flex-shrink:0;}
 @media(max-width:800px){.civix-nav > nav{display:none;}.civix-nav{gap:.5rem;}}
+
+/* Mobile radar: rotate a composited layer, not the interactive markers. */
+@keyframes civix-radar-rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){.radar-sweep{animation:civix-radar-rotate 5s linear infinite;transform-origin:50% 50%;will-change:transform;}}
+@media(max-width:600px){.civix-hero{padding-block:1.75rem;gap:1.5rem}.radar-panel{padding:1rem;box-shadow:5px 5px 0 #2447ff35}.radar{width:100%;max-width:min(290px,40svh);margin:1rem auto}.radar-readout{min-height:0;padding-top:.75rem}.radar-readout strong{font-size:1.1rem}.radar-note{margin-top:.75rem}.hero-index{margin-top:.75rem}.radar-label{gap:.5rem;letter-spacing:.06em}}
