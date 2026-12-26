@@ -1,9 +1,15 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useRef,useState,useSyncExternalStore} from "react";
 import Link from "next/link";
 import {LocateFixed,Camera,ArrowLeft} from "lucide-react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import {trackingReference,type Receipt} from "@/components/citizen/receipt";
+const colors:Record<string,string>={"Road damage":"#FF4500",Waste:"#16803c","Street lighting":"#a16207","Water leakage":"#2563eb",Drainage:"#9333ea",Other:"#525252"};
+function subscribe(fn:()=>void){window.addEventListener("storage",fn);window.addEventListener("focus",fn);return()=>{window.removeEventListener("storage",fn);window.removeEventListener("focus",fn);};}
+function snapshot(){try{const rows:Receipt[]=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k?.startsWith("civix-demo-"))continue;try{const v=JSON.parse(localStorage.getItem(k)||"null");if(v&&["id","category","description","location","date"].every(p=>typeof v[p]==="string"))rows.push(v);}catch{}}return JSON.stringify(rows);}catch{return "[]";}}
+function coordinates(location:string):[number,number]|null{const m=location.trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);if(!m)return null;const lat=Number(m[1]),lng=Number(m[2]);return Math.abs(lat)<=90&&Math.abs(lng)<=180?[lng,lat]:null;}
+function distance(a:[number,number],b:[number,number]){const rad=Math.PI/180;const h=Math.sin((b[1]-a[1])*rad/2)**2+Math.cos(a[1]*rad)*Math.cos(b[1]*rad)*Math.sin((b[0]-a[0])*rad/2)**2;return 12742*Math.asin(Math.sqrt(Math.min(1,h)));}
 
 export default function CityMap(){
  const host=useRef<HTMLDivElement>(null);
@@ -11,6 +17,15 @@ export default function CityMap(){
  const marker=useRef<maplibregl.Marker|null>(null);
  const alive=useRef(false);
  const [ready,setReady]=useState(false);
+ const raw=useSyncExternalStore(subscribe,snapshot,()=>"[]");
+ const [category,setCategory]=useState("");
+ const [radius,setRadius]=useState(0);
+ const [position,setPosition]=useState<[number,number]|null>(null);
+ const [selected,setSelected]=useState<Receipt|null>(null);
+ const [list,setList]=useState(false);
+ const rows:Receipt[]=JSON.parse(raw);
+ const visible=rows.flatMap(r=>{const point=coordinates(r.location);return point&&(!category||r.category===category)&&(!radius||!position||distance(position,point)<=radius)?[{r,point}]:[];});
+ const visibleKey=JSON.stringify(visible);
  const [dark,setDark]=useState(false);
  const [locating,setLocating]=useState(false);
  const [notice,setNotice]=useState("Explore Bengaluru or locate yourself.");
@@ -27,6 +42,12 @@ export default function CityMap(){
   instance.on("error",()=>setError("Some map data could not load. Check your connection."));
   return()=>{alive.current=false;marker.current?.remove();marker.current=null;instance.remove();map.current=null;};
  },[]);
+ useEffect(()=>{
+  const instance=map.current;if(!ready||!instance)return;
+  const items:{r:Receipt;point:[number,number]}[]=JSON.parse(visibleKey);
+  const markers=items.map(({r,point})=>{const el=document.createElement("button");el.type="button";el.textContent=(trackingReference(r)).slice(0,2);el.setAttribute("aria-label",r.category+" "+trackingReference(r));Object.assign(el.style,{background:colors[r.category]||colors.Other,color:"white",border:"2px solid white",borderRadius:"50%",width:"38px",height:"38px",fontWeight:"bold",cursor:"pointer"});el.addEventListener("click",()=>setSelected(r));return new maplibregl.Marker({element:el}).setLngLat(point).addTo(instance);});
+  return()=>markers.forEach(m=>m.remove());
+ },[ready,visibleKey]);
  function locate(){
   if(!navigator.geolocation){setNotice("Location is not supported on this device.");return;}
   setLocating(true);
@@ -36,7 +57,7 @@ export default function CityMap(){
    const instance=map.current;if(!instance)return;
    const point:[number,number]=[coords.longitude,coords.latitude];
    marker.current?.remove();
-   marker.current=new maplibregl.Marker({color:"#2447FF"}).setLngLat(point).addTo(instance);
+   const dot=document.createElement("div");Object.assign(dot.style,{width:"18px",height:"18px",background:"#2447FF",border:"3px solid white",borderRadius:"50%",boxShadow:"0 0 0 7px #2447FF44"});marker.current=new maplibregl.Marker({element:dot}).setLngLat(point).addTo(instance);setPosition(point);
    instance.jumpTo({center:point,zoom:15});
    setNotice("Location found · accuracy approximately "+Math.round(coords.accuracy)+" m");
   },()=>{if(!alive.current)return;setLocating(false);setNotice("Location unavailable or denied. You can still explore the map.");},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
@@ -44,7 +65,9 @@ export default function CityMap(){
  return <main className="mx-auto min-h-dvh max-w-6xl px-4 py-5 text-[#F5F2E9]">
  <header className="flex items-center justify-between gap-3"><Link href="/dashboard" className="flex min-h-12 items-center gap-2"><ArrowLeft size={20}/> CIVIX</Link><span className="text-xs text-[#F3FF63]">LOCAL DEMO</span></header>
  <h1 className="mt-3 text-4xl font-bold">City <span className="text-[#F3FF63]">Pulse.</span></h1>
- <p className="mt-2 text-sm text-neutral-300">Explore your surroundings. Street map · no live complaint data.</p>
+ <p className="mt-2 text-sm text-neutral-300">Explore your surroundings. Street map · reports saved on this device only.</p>
+ <div className="mt-4 grid grid-cols-2 gap-2"><label className="text-xs">Category<select value={category} onChange={e=>{setCategory(e.target.value);setSelected(null);}} className="mt-1 block min-h-12 w-full rounded-xl border border-neutral-600 bg-[#24272b] px-2 text-sm"><option value="">All categories</option>{Object.keys(colors).map(v=><option key={v}>{v}</option>)}</select></label><label className="text-xs">Nearby radius<select disabled={!position} value={radius} onChange={e=>{setRadius(Number(e.target.value));setSelected(null);}} className="mt-1 block min-h-12 w-full rounded-xl border border-neutral-600 bg-[#24272b] px-2 text-sm"><option value={0}>All distances</option>{[1,2,5].map(v=><option key={v} value={v}>{v} km</option>)}</select></label></div>
+ <div className="mt-3 flex items-center justify-between gap-2"><p role="status" className="text-sm">{visible.length} mapped reports · {rows.filter(r=>!coordinates(r.location)).length} without coordinates</p><button type="button" onClick={()=>setList(!list)} className="min-h-12 rounded-xl border border-neutral-600 px-3">{list?"Hide list":"Show list"}</button></div>
  <div className="relative mt-5 overflow-hidden rounded-2xl border border-[#41454b] bg-[#1b1d20]">
  <div ref={host} aria-label="Interactive city map" className="h-[58dvh] min-h-[300px] w-full"/>
  {!ready&&!error&&<p role="status" className="pointer-events-none absolute left-3 top-3 rounded-lg bg-black p-3 text-sm">Loading map…</p>}
@@ -53,6 +76,8 @@ export default function CityMap(){
  </div>
  {error&&<p role="alert" className="mt-3 text-sm text-orange-300">{error}</p>}
  <p role="status" className="mt-4 rounded-xl border border-[#41454b] p-4 text-sm">{notice}</p>
+ {selected&&<article className="mt-4 rounded-2xl border border-neutral-600 bg-[#1b1d20] p-4"><button type="button" onClick={()=>setSelected(null)} className="float-right min-h-12 px-2">Close</button><p className="text-xs text-[#F3FF63]">LOCAL DEMO · {trackingReference(selected)}</p><h2 className="mt-2 text-xl font-bold">{selected.category}</h2><p className="mt-2 break-words text-sm">{selected.description}</p><p className="mt-2 text-xs">{new Date(selected.date).toLocaleString()}</p><Link className="mt-3 inline-flex min-h-12 items-center text-[#F3FF63] underline" href={"/receipt/"+encodeURIComponent(selected.id)}>Open acknowledgement</Link></article>}
+ {list&&<section className="mt-4 space-y-2"><h2 className="font-semibold">Mapped reports</h2>{visible.length?visible.map(({r,point})=><button key={r.id} type="button" onClick={()=>{setSelected(r);map.current?.jumpTo({center:point,zoom:16});}} className="flex min-h-16 w-full items-center gap-3 rounded-xl border border-neutral-600 p-3 text-left"><span className="h-4 w-4 shrink-0 rounded-full" style={{background:colors[r.category]||colors.Other}}/><span>{r.category} · {trackingReference(r)}</span></button>):<p className="text-sm text-neutral-300">No matching reports with coordinates. Capture GPS when reporting to add a marker.</p>}</section>}
  <Link href="/report" className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#F3FF63] font-semibold text-black"><Camera size={20}/> Report an issue</Link>
  </main>;
 }
