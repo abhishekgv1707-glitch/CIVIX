@@ -17,7 +17,7 @@ export default function Analytics(){
  const [category,setCategory]=useState("");
  const anchor=useSyncExternalStore(subscribe,minuteSnapshot,()=>0);
  const rows:Receipt[]=raw==="loading"||raw==="unavailable"?[]:JSON.parse(raw);
- const filtered=rows.filter(r=>(!category||r.category===category)&&(period==="all"||(Date.parse(r.date)>=anchor-Number(period)*86400000&&Date.parse(r.date)<=anchor)));
+ const filtered=rows.filter(r=>(!category||r.category===category)&&(period==="all"||(Date.parse(r.date)>=anchor-Number(period)*86400000&&Date.parse(r.date)<=anchor+59999)));
  const counts=Array.from(new Set([...categories,...filtered.map(r=>r.category)])).map(name=>({name,count:filtered.filter(r=>r.category===name).length})).sort((a,b)=>b.count-a.count);
  const geo=filtered.filter(r=>mapped(r.location)).length;
  const days=Array.from({length:7},(_,i)=>{const d=new Date(anchor);d.setDate(d.getDate()-6+i);const start=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();const end=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime();return {label:d.toLocaleDateString(undefined,{weekday:"short"}),date:d.toLocaleDateString(),count:filtered.filter(r=>Date.parse(r.date)>=start&&Date.parse(r.date)<end).length};});
