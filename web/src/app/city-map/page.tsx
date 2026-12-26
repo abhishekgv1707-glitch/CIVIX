@@ -42,7 +42,7 @@ export default function CityMap(){
   let instance:maplibregl.Map;
   let preferred=false;try{preferred=localStorage.getItem("civix-map-theme")==="dark";}catch{}
   try{maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs?v=6.23.1");instance=new maplibregl.Map({container:host.current,style:preferred?"https://tiles.openfreemap.org/styles/dark":"https://tiles.openfreemap.org/styles/liberty",center:[77.5946,12.9716],zoom:11,attributionControl:{compact:true}});}
-  catch{setError("Map could not start. Check WebGL support.");return;}
+  catch{const failure=setTimeout(()=>setError("Map could not start. Check WebGL support."),0);return()=>{alive.current=false;clearTimeout(failure);};}
   map.current=instance;
   instance.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
   instance.on("load",()=>{setReady(true);setDark(preferred);setError("");});
@@ -53,7 +53,7 @@ export default function CityMap(){
   const instance=map.current;if(!ready||!instance)return;
   const items:{r:Receipt;point:[number,number]}[]=JSON.parse(visibleKey);
   const groups=new Map<string,typeof items>();for(const item of items){const key=item.point.join(",");const bucket=groups.get(key)||[];bucket.push(item);groups.set(key,bucket);}
-  const markers=Array.from(groups.values()).map(bucket=>{const {r,point}=bucket[0];const el=document.createElement("button");el.type="button";el.textContent=bucket.length>1?String(bucket.length):(trackingReference(r)).slice(0,2);el.setAttribute("aria-label",r.category+" "+trackingReference(r));Object.assign(el.style,{background:colors[r.category]||colors.Other,color:"white",border:"2px solid white",borderRadius:"50%",width:"48px",height:"48px",fontWeight:"bold",cursor:"pointer"});el.addEventListener("click",()=>{setGroup(bucket.map(v=>v.r));setSelected(r);});return new maplibregl.Marker({element:el}).setLngLat(point).addTo(instance);});
+  const markers=Array.from(groups.values()).map(bucket=>{const {r,point}=bucket[0];const el=document.createElement("button");el.type="button";el.textContent=bucket.length>1?String(bucket.length):(({"Road damage":"RD",Waste:"WS","Street lighting":"SL","Water leakage":"WL",Drainage:"DR",Other:"OT"} as Record<string,string>)[r.category]||"OT");el.setAttribute("aria-label",r.category+" "+trackingReference(r));Object.assign(el.style,{background:colors[r.category]||colors.Other,color:"white",border:"2px solid white",borderRadius:"50%",width:"48px",height:"48px",fontWeight:"bold",cursor:"pointer"});el.addEventListener("click",()=>{setGroup(bucket.map(v=>v.r));setSelected(r);});return new maplibregl.Marker({element:el}).setLngLat(point).addTo(instance);});
   return()=>markers.forEach(m=>m.remove());
  },[ready,visibleKey]);
  useEffect(()=>{
