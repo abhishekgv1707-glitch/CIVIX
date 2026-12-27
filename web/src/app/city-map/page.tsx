@@ -46,7 +46,8 @@ export default function CityMap(){
   map.current=instance;
   instance.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
   instance.on("load",()=>{setReady(true);setDark(preferred);setError("");});
-  instance.on("error",()=>setError("Some map data could not load. Check your connection."));
+  instance.on("error",()=>setError("Some map data could not load. Check your connection or use the report list."));
+  instance.on("idle",()=>setError(""));
   return()=>{alive.current=false;if(watch.current!==null)navigator.geolocation.clearWatch(watch.current);if(timer.current!==null)clearTimeout(timer.current);marker.current?.remove();marker.current=null;instance.remove();map.current=null;};
  },[]);
  useEffect(()=>{
@@ -96,7 +97,7 @@ export default function CityMap(){
  <button type="button" disabled={!ready} aria-pressed={dark} onClick={()=>{const instance=map.current;if(!instance)return;instance.setStyle(dark?"https://tiles.openfreemap.org/styles/liberty":"https://tiles.openfreemap.org/styles/dark");setDark(!dark);try{localStorage.setItem("civix-map-theme",dark?"light":"dark");}catch{}}} className="absolute left-2 top-2 flex min-h-11 items-center rounded-xl border border-[#41454b] bg-[#171717] px-3 text-xs font-semibold text-[#F5F2E9] disabled:opacity-50">{dark?"Light map":"Dark map"}</button>
  <button type="button" onClick={locate} disabled={!ready||locating} aria-label="Locate me" className="absolute bottom-9 right-2 flex min-h-11 items-center gap-2 rounded-xl bg-[#F3FF63] px-3 font-semibold text-black disabled:opacity-50"><LocateFixed size={20}/>{locating?"Locating…":"Locate me"}</button>
  </div>
- {error&&<p role="alert" className="mt-3 text-sm text-orange-300">{error}</p>}
+ {error&&<div role="alert" className="mt-3 text-sm text-orange-300"><p>{error}</p><button type="button" className="min-h-12 underline" onClick={()=>window.location.reload()}>Retry map</button><button type="button" className="ml-4 min-h-12 underline" onClick={()=>setList(true)}>Open report list</button></div>}
  <p role="status" className="mt-3 rounded-xl border border-[#41454b] p-3 text-sm">{notice}</p>
  {selected&&<article className="sticky bottom-2 z-10 mt-4 rounded-2xl border border-neutral-600 bg-[#1b1d20] p-4"><button type="button" onClick={()=>{setSelected(null);setGroup([]);}} className="float-right min-h-12 px-2">Close</button><p className="text-xs text-[#F3FF63]">LOCAL DEMO · {trackingReference(selected)}</p>{group.length>1&&<div className="mt-3 flex flex-wrap gap-2">{group.map(r=><button key={r.id} type="button" aria-pressed={selected.id===r.id} onClick={()=>setSelected(r)} className="min-h-12 rounded-lg border border-neutral-500 px-3 text-xs">{trackingReference(r)}</button>)}</div>}<h2 className="mt-2 text-xl font-bold">{selected.category}</h2><p className="mt-2 break-words text-sm">{selected.description}</p><p className="mt-2 text-xs">{new Date(selected.date).toLocaleString()}</p><Link className="mt-3 inline-flex min-h-12 items-center text-[#F3FF63] underline" href={"/receipt/"+encodeURIComponent(selected.id)}>Open acknowledgement</Link></article>}
  {list&&<section className="mt-4 space-y-2"><h2 className="font-semibold">Mapped reports</h2>{visible.length?visible.map(({r,point})=><button key={r.id} type="button" onClick={()=>{setGroup([]);setSelected(r);map.current?.jumpTo({center:point,zoom:16});}} className="flex min-h-16 w-full items-center gap-3 rounded-xl border border-neutral-600 p-3 text-left"><span className="h-4 w-4 shrink-0 rounded-full" style={{background:colors[r.category]||colors.Other}}/><span>{r.category} · {trackingReference(r)}</span></button>):<p className="text-sm text-neutral-300">No matching reports with coordinates. Capture GPS when reporting to add a marker.</p>}</section>}
