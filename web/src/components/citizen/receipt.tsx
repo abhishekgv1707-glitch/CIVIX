@@ -9,7 +9,7 @@ export function createReference(category:string):string{
  const prefixes:Record<string,string>={"Road damage":"RD","Waste":"WS","Street lighting":"SL","Water leakage":"WL","Drainage":"DR","Other":"OT"};
  const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
  const used=new Set<string>();
- for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key?.startsWith("civix-demo-"))continue;try{const r=JSON.parse(localStorage.getItem(key)||"null");if(typeof r?.reference==="string")used.add(r.reference.toUpperCase());}catch{}}
+ try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key?.startsWith("civix-demo-"))continue;try{const r=JSON.parse(localStorage.getItem(key)||"null");if(typeof r?.reference==="string")used.add(r.reference.toUpperCase());}catch{}}}catch{/* Storage may be blocked; receipt will be marked unsaved. */}
  for(let attempt=0;attempt<128;attempt++){const code=(prefixes[category]||"OT")+Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>alphabet[n%32]).join("");if(!used.has(code))return code;}
  throw new Error("Unable to allocate tracking reference");
 }
